@@ -1,6 +1,6 @@
 # 🏠 Gestão República - Backend
 
-Este é o backend do sistema de Gestão de República, desenvolvido para a disciplina de **Sistemas Web I**. O sistema gerencia moradores, tarefas domésticas, punições, inventário da casa e controle de empréstimos, contando com rotinas automatizadas e regras de negócio inteligentes.
+Este é o backend do sistema de Gestão de República, desenvolvido para a disciplina de **Engenharia de Software**. O sistema gerencia moradores, tarefas domésticas, punições, inventário da casa e controle de empréstimos, contando com rotinas automatizadas e regras de negócio inteligentes.
 
 ## 🛠️ Tecnologias Utilizadas
 
