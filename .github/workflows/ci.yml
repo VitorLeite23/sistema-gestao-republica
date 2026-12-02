@@ -1,11 +1,15 @@
 name: CI
+
 on:
   push:
     branches: [ main ]
   pull_request:
+
 jobs:
   build-e-testes:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "postgresql://republica:republica123@localhost:5440/republica"
     defaults:
       run:
         working-directory: ./backend
