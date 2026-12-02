@@ -59,7 +59,7 @@ model punicoes {
 model tarefas {
   id                                  Int                    @id @default(autoincrement())
   titulo                              String                 @db.VarChar(100)
-  descricao                           String                 @db.VarChar(255)
+  descricao                           String?                @db.VarChar(255)
   criador_id                          Int?
   status                              status_tarefa_enum     @default(Pendente)
   prazo                               DateTime               @db.Timestamp(6)
@@ -88,7 +88,7 @@ enum categoria_item_enum {
 
 enum hierarquia_enum {
   Bixo
-  Semi_bixo @map("Semi-bixo")
+  Semi_bixo  @map("Semi-bixo")
   Morador
   Decano
   Ex_morador @map("Ex-morador")
