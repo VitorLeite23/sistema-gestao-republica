@@ -1,13 +1,18 @@
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 
-export default function PunicoesTable({ 
-  data, 
-  onView, 
-  formatarData, 
-  getMembroNome, 
-  getTarefaNome 
+const formatarValor = (valor) => {
+  const numero = Number(valor ?? 0);
+  return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+};
+
+export default function PunicoesTable({
+  data,
+  onView,
+  formatarData,
+  getMembroNome,
+  getTarefaNome
 }) {
-  
+
   if (data.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 py-20 text-gray-500">
@@ -26,6 +31,7 @@ export default function PunicoesTable({
             <th className="px-6 py-5 font-semibold">Data</th>
             <th className="px-6 py-5 font-semibold">Morador</th>
             <th className="px-6 py-5 font-semibold">Motivo</th>
+            <th className="px-6 py-5 font-semibold">Valor</th>
             <th className="px-6 py-5 font-semibold">Tarefa Relacionada</th>
             <th className="px-6 py-5 font-semibold text-right">Detalhes</th>
           </tr>
@@ -42,6 +48,9 @@ export default function PunicoesTable({
                 </span>
               </td>
               <td className="px-6 py-4 text-gray-300 truncate max-w-xs">{p.motivo}</td>
+              <td className="px-6 py-4 font-semibold text-amber-400">
+                {formatarValor(p.valor)}
+              </td>
               <td className="px-6 py-4 text-gray-500 text-xs">
                 {p.tarefa_id ? (
                    <span className="truncate block max-w-xs">{getTarefaNome(p.tarefa_id)}</span>

@@ -16,6 +16,12 @@ const criar = async (dadosPunicao) => {
     });
 };
 
+const criarEmLote = async (punicoesData) => {
+    return await prisma.punicoes.createMany({
+        data: punicoesData
+    });
+};
+
 const atualizar = async (id, dadosPunicao) => {
     return await prisma.punicoes.update({
         where: { id: parseInt(id) },
@@ -29,4 +35,38 @@ const deletar = async (id) => {
     });
 };
 
-module.exports = { buscarTodas, buscarPorId, criar, atualizar, deletar };
+const contarPunicoesNoMes = async (membroId, dataReferencia = new Date()) => {
+    const inicioMes = new Date(dataReferencia.getFullYear(), dataReferencia.getMonth(), 1, 0, 0, 0, 0);
+    const inicioProximoMes = new Date(dataReferencia.getFullYear(), dataReferencia.getMonth() + 1, 1, 0, 0, 0, 0);
+
+    return await prisma.punicoes.count({
+        where: {
+            membro_id: parseInt(membroId),
+            data_aplicacao: {
+                gte: inicioMes,
+                lt: inicioProximoMes
+            }
+        }
+    });
+};
+
+const existePunicaoParaTarefaEMembro = async (tarefaId, membroId) => {
+    const existente = await prisma.punicoes.findFirst({
+        where: {
+            tarefa_id: parseInt(tarefaId),
+            membro_id: parseInt(membroId)
+        }
+    });
+    return Boolean(existente);
+};
+
+module.exports = {
+    buscarTodas,
+    buscarPorId,
+    criar,
+    criarEmLote,
+    atualizar,
+    deletar,
+    contarPunicoesNoMes,
+    existePunicaoParaTarefaEMembro
+};
