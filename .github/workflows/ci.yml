@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
 
 jobs:
@@ -10,17 +11,31 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: "postgresql://republica:republica123@localhost:5440/republica"
-    defaults:
-      run:
-        working-directory: ./backend
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Instalar dependencias
+
+      - name: Instalar dependencias do backend
+        working-directory: ./backend
         run: npm install
-      - name: Validar Prisma
+
+      - name: Validar Prisma Client
+        working-directory: ./backend
         run: npx prisma generate
-      - name: Testes
-        run: npm test --if-present
+
+      - name: Executar testes automatizados com cobertura
+        working-directory: ./backend
+        run: npm run test:coverage
+
+      - name: Gerar artefato da release
+        run: |
+          tar --exclude='node_modules' --exclude='.git' -czf sistema-gestao-republica-release.tar.gz backend frontend docker-compose.yml LEIAME.md iniciar.bat
+
+      - name: Publicar artefato do pipeline
+        uses: actions/upload-artifact@v4
+        with:
+          name: sistema-gestao-republica-v1.0
+          path: sistema-gestao-republica-release.tar.gz 

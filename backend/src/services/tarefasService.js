@@ -1,33 +1,51 @@
-const prisma = require('../config/prisma');
+const { criarEstrategiaMulta } = require('./multaStrategy');
 
-const processarAtrasoDeTarefa = async (tarefaId) => {
-    // 1. Busca a tarefa junto com a lista de membros responsáveis
+const processarAtrasoDeTarefa = async (tarefaId, dependencias = {}) => {
+    const prisma = dependencias.prisma || require('../config/prisma');
+    const punicoesModel = dependencias.punicoesModel || require('../models/punicoesModel');
+    const estrategiaMulta = dependencias.estrategiaMulta || criarEstrategiaMulta();
+    const agora = dependencias.agora || new Date();
+
     const tarefa = await prisma.tarefas.findUnique({
         where: { id: parseInt(tarefaId) },
-        include: { tarefas_responsaveis: true } 
+        include: { tarefas_responsaveis: true }
     });
 
-    // Se a tarefa não existir ou já estiver atrasada, cancela a operação
     if (!tarefa || tarefa.status === 'Atrasada') return;
 
-    // 2. Atualiza o status da tarefa para 'Atrasada'
     await prisma.tarefas.update({
         where: { id: parseInt(tarefaId) },
         data: { status: 'Atrasada' }
     });
 
-    // 3. Punição em massa! Gera os registros para cada responsável encontrado
     if (tarefa.tarefas_responsaveis && tarefa.tarefas_responsaveis.length > 0) {
-        const punicoesData = tarefa.tarefas_responsaveis.map(responsavel => ({
-            membro_id: responsavel.membro_id,
-            tarefa_id: tarefa.id,
-            motivo: `Sistema automático: Atraso na tarefa "${tarefa.titulo}"`
-        }));
+        const punicoesData = [];
 
-        // Salva todas as punições no banco de uma vez só
-        await prisma.punicoes.createMany({
-            data: punicoesData
-        });
+        for (const responsavel of tarefa.tarefas_responsaveis) {
+            const jaPunido = await punicoesModel.existePunicaoParaTarefaEMembro(
+                tarefa.id,
+                responsavel.membro_id
+            );
+            if (jaPunido) continue;
+
+            const reincidenciasNoMes = await punicoesModel.contarPunicoesNoMes(
+                responsavel.membro_id,
+                agora
+            );
+            const valorMulta = estrategiaMulta.calcular(reincidenciasNoMes);
+
+            punicoesData.push({
+                membro_id: responsavel.membro_id,
+                tarefa_id: tarefa.id,
+                motivo: `Sistema automático: Atraso na tarefa "${tarefa.titulo}"`,
+                valor: valorMulta,
+                data_aplicacao: agora
+            });
+        }
+
+        if (punicoesData.length > 0) {
+            await punicoesModel.criarEmLote(punicoesData);
+        }
     }
 };
 
