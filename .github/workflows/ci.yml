@@ -38,4 +38,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sistema-gestao-republica-v1.0
-          path: sistema-gestao-republica-release.tar.gz
+          path: sistema-gestao-republica-release.tar.gz 
