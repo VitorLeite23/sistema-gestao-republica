@@ -37,6 +37,15 @@ Passo a passo (manual, caso prefira executar etapa por etapa ou em Linux/macOS):
    npm run dev
 6. Acesse o sistema em http://localhost:5173
 
+Primeiro acesso (criar usuário administrador):
+Como o banco de dados no Docker inicia vazio e a tela de login não possui cadastro público, com o backend rodando execute este comando no terminal (CMD) uma única vez para criar o usuário inicial `admin`:
+
+curl -X POST http://localhost:3001/membros -H "Content-Type: application/json" -d "{\"apelido\":\"admin\",\"nome_completo\":\"Administrador\",\"email\":\"admin@republica.com\",\"curso\":\"Sistemas de Informacao\",\"hierarquia\":\"Decano\",\"status\":\"Ativo\",\"data_entrada\":\"2026-01-01\",\"senha\":\"123456\"}"
+
+Depois, acesse http://localhost:5173 e faça login com:
+- Apelido: admin
+- Senha: 123456
+
 COMO EXECUTAR OS TESTES
 Comando (a partir da pasta backend):
 - Suíte de testes unitários: npm test
@@ -56,7 +65,7 @@ Mudança implementada (Etapa 4):
 - M02: Multa por atraso configurável (via variáveis MULTA_VALOR_BASE e MULTA_ACRESCIMO_PERCENTUAL) e escalonada por reincidência mensal no módulo services (padrão Strategy), com exibição do valor na tabela de punições e preservação do histórico de multas anteriores.
 
 Roteiro sugerido para o avaliador:
-1. Acesse http://localhost:5173 e faça login com um morador fictício (ou cadastre um novo morador).
+1. Crie o usuário inicial via comando `curl` acima, acesse http://localhost:5173 e faça login com `admin` / `123456`.
 2. No menu "Membros", cadastre ou edite um morador verificando hierarquia e status (H01).
 3. No menu "Tarefas", crie uma tarefa atribuída a dois moradores com prazo próximo (H02).
 4. Ao vencer o prazo (ou ao executar os testes automatizados em backend/tests/multaStrategy.test.js), verifique em "Punições" que a multa é gerada automaticamente com o valor base no 1º atraso (R$ 15,00) e com acréscimo de 25% no 2º atraso do mesmo morador no mesmo mês (R$ 18,75) (H03 e M02).
@@ -64,7 +73,8 @@ Roteiro sugerido para o avaliador:
 6. Abra o "Dashboard" para visualizar o resumo consolidado da república (H06).
 
 Dados fictícios disponíveis:
-- Moradores de exemplo: Guilherme Dornelmas (Dako), Diogo Braga (Biku), Cesar Maciel (Pinoquio), Gustavo Sampaio (01) — senha padrão de teste: 123456.
+- Acesso inicial (criado via comando curl): apelido `admin`, senha `123456`.
+- Moradores fictícios sugeridos para cadastro no menu "Membros": Guilherme Dornelmas (Dako), Diogo Braga (Biku), Cesar Maciel (Pinoquio), Gustavo Sampaio (01) — senha padrão de teste: 123456.
 - Todos os dados utilizados são exclusivamente fictícios.
 
 LIMITAÇÕES CONHECIDAS
